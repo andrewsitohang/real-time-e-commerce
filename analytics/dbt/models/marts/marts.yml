@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: mart_daily_sales
+    columns:
+      - name: business_date
+        data_tests: [not_null, unique]
+  - name: mart_order_fulfillment
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]

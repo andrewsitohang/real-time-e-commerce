@@ -1,0 +1,22 @@
+services:
+  spark:
+    build: ./streaming
+    profiles: [streaming]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: warehouse
+      PGUSER: olist_stream
+      PGPASSWORD: ${STREAM_POSTGRES_PASSWORD:?Run scripts/verify-streaming.ps1}
+      TZ: UTC
+      SPARK_LOCAL_IP: 127.0.0.1
+      STREAM_MODE: available-now
+    mem_limit: 2g
+    volumes:
+      - spark_checkpoint:/stream/checkpoint
+      - spark_recovery_checkpoint:/stream/recovery
+      - spark_ivy:/stream/ivy
+
+volumes:
+  spark_checkpoint: {}
+  spark_recovery_checkpoint: {}
+  spark_ivy: {}

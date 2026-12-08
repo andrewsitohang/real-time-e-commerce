@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/
+exports/
+logs/
+checkpoints/
+.venv/
+__pycache__/
+*.zip
+.vs/
+*.user
+ssis/**/bin/
+ssis/**/obj/

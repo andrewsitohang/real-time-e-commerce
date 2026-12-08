@@ -1,0 +1,32 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_MEMORY_LIMIT_MB: 2048
+    mem_limit: 3g
+    ports:
+      - "127.0.0.1:${MSSQL_HOST_PORT:-51433}:1433"
+    volumes:
+      - sqlstage:/var/opt/mssql
+      - ./sql/sqlserver:/stage-sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 30s
+  ingestion:
+    build: ./services/ingestion
+    profiles: ["jobs"]
+    environment:
+      PGHOST: postgres
+      PGUSER: platform_admin
+      PGDATABASE: operational
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run setup}
+      STAGE_HOST: sqlserver
+      STAGE_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD}
+volumes:
+  sqlstage: {}

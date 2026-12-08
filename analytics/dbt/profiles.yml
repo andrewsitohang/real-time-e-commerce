@@ -1,0 +1,12 @@
+olist:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: postgres
+      port: 5432
+      dbname: warehouse
+      user: olist_dbt
+      password: "{{ env_var('DBT_ENV_SECRET_PASSWORD') }}"
+      schema: staging
+      threads: 2

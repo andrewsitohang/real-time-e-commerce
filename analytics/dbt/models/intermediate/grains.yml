@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: fact_orders
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+  - name: fact_order_items
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: order_item_id
+        data_tests: [not_null]
+  - name: fact_payments
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: payment_sequential
+        data_tests: [not_null]
+  - name: fact_refunds
+    columns:
+      - name: refund_id
+        data_tests: [not_null, unique]
+  - name: fact_inventory_movements
+    columns:
+      - name: movement_id
+        data_tests: [not_null, unique]

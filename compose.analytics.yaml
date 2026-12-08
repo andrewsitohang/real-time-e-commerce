@@ -1,0 +1,22 @@
+services:
+  dbt:
+    profiles: [analytics]
+    build: ./analytics/dbt
+    environment:
+      DBT_ENV_SECRET_PASSWORD: ${DBT_POSTGRES_PASSWORD:?Run scripts/verify-analytics.ps1}
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+  metabase:
+    image: metabase/metabase:v0.58.44.x
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: 5432
+      MB_DB_DBNAME: metabase_app
+      MB_DB_USER: olist_metabase_app
+      MB_DB_PASS: ${METABASE_APP_PASSWORD:?Run scripts/verify-analytics.ps1}
+      JAVA_OPTS: '-Xmx768m'
+    mem_limit: 1536m
+    ports:
+      - '127.0.0.1:7730:3000'

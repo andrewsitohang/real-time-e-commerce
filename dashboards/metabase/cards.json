@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Daily sales reconciliation",
+    "display": "table",
+    "sql": "select business_date::text as business_date, order_count, merchandise_brl, freight_brl, collected_brl, recorded_tender_brl, refund_brl from marts.mart_daily_sales order by business_date desc"
+  },
+  {
+    "name": "Daily merchandise and freight",
+    "display": "line",
+    "sql": "select business_date, merchandise_brl, freight_brl from marts.mart_daily_sales order by business_date"
+  },
+  {
+    "name": "Daily synthetic payment outcomes",
+    "display": "line",
+    "sql": "select business_date, sum(successful_attempts) as succeeded, sum(failed_attempts) as failed, sum(pending_attempts) as pending from marts.mart_payment_performance where synthetic_attempts > 0 group by business_date order by business_date"
+  },
+  {
+    "name": "Fulfillment by order status",
+    "display": "bar",
+    "sql": "select status, count(*) as orders from marts.mart_order_fulfillment group by status order by orders desc"
+  },
+  {
+    "name": "Inventory by product and seller",
+    "display": "table",
+    "sql": "select seller_id, product_id, on_hand, movement_balance, last_movement_at from marts.mart_inventory_health order by on_hand, seller_id, product_id"
+  }
+]

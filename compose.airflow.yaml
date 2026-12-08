@@ -1,0 +1,62 @@
+x-stream-volumes: &stream-volumes
+  - spark_checkpoint:/stream/checkpoint
+  - spark_recovery_checkpoint:/stream/recovery
+  - spark_ivy:/stream/ivy
+
+services:
+  airflow-volume-init:
+    image: olist-airflow:local
+    profiles: [airflow-init]
+    user: '0:0'
+    entrypoint: [chmod, -R, 'g+rwX', /stream]
+    volumes: *stream-volumes
+
+  airflow:
+    image: olist-airflow:local
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: [standalone]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+      connect: {condition: service_started}
+    environment:
+      AIRFLOW_HOME: /opt/airflow/state
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__PARALLELISM: '2'
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: 'admin:admin'
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/state/airflow.db
+      DBT_ENV_SECRET_PASSWORD: ${DBT_POSTGRES_PASSWORD:?Run scripts/verify-analytics.ps1 first}
+      DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+      PGHOST: postgres
+      PGDATABASE: warehouse
+      PGUSER: olist_stream
+      PGPASSWORD: ${STREAM_POSTGRES_PASSWORD:?Run scripts/verify-streaming.ps1 first}
+      STREAM_MODE: available-now
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYSPARK_PYTHON: /opt/spark-venv/bin/python
+    ports:
+      - '127.0.0.1:18080:8080'
+    volumes:
+      - airflow_state:/opt/airflow/state
+      - spark_checkpoint:/stream/checkpoint
+      - spark_recovery_checkpoint:/stream/recovery
+      - spark_ivy:/stream/ivy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, sys, urllib.request;
+          health = json.load(urllib.request.urlopen('http://127.0.0.1:8080/api/v2/monitor/health', timeout=3));
+          sys.exit(not all(health[name]['status'] == 'healthy' for name in ('metadatabase', 'scheduler', 'dag_processor')))
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+volumes:
+  airflow_state: {}
